@@ -1,0 +1,40 @@
+name: 03 - Triggers
+
+on:
+    # Until now on was a single line (on: push). Here it expands into a block holding multiple triggers.
+    #  A workflow can respond to several events. Everything indented under on is a separate trigger.
+  push:
+    branches: [main]
+    paths:
+      - "**.py"           # only run when python files change
+#The push trigger, but now filtered.
+#branches: [main] means only pushes to the main branch fire this. A push to any other branch is ignored.
+#paths: ["**.py"] means only fire if a Python file changed. ** matches any folder depth. 
+#So if you push a change to a README only, this won't run. Change a .py file, it runs.
+         
+  pull_request:
+    branches: [main]
+#The pull_request trigger. Fires when someone opens or updates a PR targeting main. 
+#This is how you run CI on a PR before it merges, so broken code gets caught at review time, not after.
+  workflow_dispatch:       # manual "Run workflow" button
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "dev"
+#workflow_dispatch adds a manual "Run workflow" button in the Actions tab. 
+#You click it to run on demand. This is how you trigger manual deploys.
+#The inputs block lets you ask for values when you click run. Here it asks for environment, marks it required, and defaults to dev. 
+#When you hit "Run workflow" you'll get a dropdown/textbox to fill in. Great for "deploy to which environment" style prompts.
+  schedule:
+    - cron: "0 2 * * *"    # every day at 2 AM UTC
+# The schedule trigger runs on a cron timer, no push needed. "0 2 * * *" means every day at 2:00 AM. 
+# The five fields are minute, hour, day-of-month, month, day-of-week.
+# One thing to remember and mention in interviews: cron in GitHub Actions is always UTC. 
+# So 2 AM UTC is 7:30 AM in Mumbai. People trip on this.
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Triggered by ${{ github.event_name }}"
+      - run: echo "Chosen env is ${{ github.event.inputs.environment }}"
