@@ -1,0 +1,21 @@
+name: 05 - Matrix
+
+on: workflow_dispatch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        #The only new part is the strategy/matrix block. Everything else you already know from workflow 02.
+#matrix defines a list of values, and GitHub runs the whole job once per value, in parallel.
+#You've got three versions, so GitHub creates three copies of the test job and runs them simultaneously: one on 3.10, one on 3.11, one on 3.12.
+#python-version is a name you invented. You could call it os or node or anything. It becomes a variable you reference below.
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt
+      - run: pytest
