@@ -1,0 +1,15 @@
+name: 01 - Hello World
+
+on: push          # the EVENT: run every time you push
+
+jobs:
+  greet:          # job name (you pick it)
+    runs-on: ubuntu-latest   # the RUNNER: a fresh Ubuntu VM
+    steps:
+      - name: Say hello
+        run: echo "Hello from GitHub Actions"
+      - name: Show build context
+        run: |
+          echo "Repo: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Triggered by: $GITHUB_ACTOR"
