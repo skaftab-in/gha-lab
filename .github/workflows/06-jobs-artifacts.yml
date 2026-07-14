@@ -1,6 +1,17 @@
 name: 06 - Jobs and Artifacts
 
 on: workflow_dispatch
+#Concept 1: two jobs, and by default they run in parallel
+#You've got build and deploy. Important fact: jobs run in parallel by default.
+#If you did nothing else, deploy would start at the same time as build, which is wrong, you can't deploy something that isn't built yet.
+#Concept 2: needs creates order
+#needs: build tells GitHub "don't start deploy until build finishes successfully." That single line turns parallel into sequential: build → then deploy. If build fails, deploy is skipped entirely. This is how you enforce order.
+#Concept 3: why artifacts exist
+#Here's the trap people miss. Each job runs on its own fresh, separate VM. 
+#The build job's VM and the deploy job's VM are different machines.
+#So a file created in build does not exist in deploy. They can't see each other's disk.
+#Artifacts solve this: build uploads files to GitHub's storage, deploy downloads them.
+#Now the lines:
 
 jobs:
   build:
@@ -16,16 +27,22 @@ jobs:
         with:
           name: my-build
           path: dist/
-
+#The build job makes a dist/ folder and writes a file into it.
+#${#{ github.run_number }} is a built-in counter that increments each run (1, 2, 3...), just so the file has some real content.
+#Takes the dist/ folder and uploads it to GitHub as an artifact named my-build.
+#name is the label, path is what to upload. 
+#This is the handoff, build putting files somewhere deploy can reach.
   deploy:
     needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Download artifact
         uses: actions/download-artifact@v4
+         # In the deploy job (on a different VM), this pulls the my-build artifact down onto deploy's machine. Now build.txt exists here.
         with:
           name: my-build
       - name: Deploy
         run: |
           cat build.txt
           echo "Deploying build..."
+        
