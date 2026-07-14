@@ -1,13 +1,25 @@
 name: 01 - Hello World
+#The display name of the workflow. This is just the label you see in the Actions tab. Purely cosmetic,
+# you can name it anything. Optional but useful.
 
 on: push          # the EVENT: run every time you push
+#on defines the event that triggers the workflow. Here it's push, so this workflow runs every time you push a commit to the repo. 
+#If you never push, it never runs. This is the trigger. Every workflow needs one.
 
 jobs:
-  greet:          # job name (you pick it)
+#jobs is the section that holds all the jobs. A workflow can have one job or many. Everything indented under this belongs to it. 
+#Think of it as a container.
+
+  greet: # job name (you pick it)
+#This is a job, and greet is a name you invent. Could be build, test, deploy, anything. It's just an ID for this job. 
+#Notice it's indented under jobs, which is how YAML says "greet belongs to jobs."
     runs-on: ubuntu-latest   # the RUNNER: a fresh Ubuntu VM
-    steps:
+#The runner. This tells GitHub what machine to run the job on. ubuntu-latest is a fresh Ubuntu VM that GitHub spins up for you, runs
+# your job, then throws away. Other options are windows-latest or macos-latest. This line is required for every job.
+    steps: #steps holds the list of things the job actually does, run in order, top to bottom. Indented under the job.
       - name: Say hello
         run: echo "Hello from GitHub Actions"
+#A step is either a run (shell command) or a uses (prebuilt action). This one is a run.
       - name: Show build context
         run: |
           echo "Repo: $GITHUB_REPOSITORY"
