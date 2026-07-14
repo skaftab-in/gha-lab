@@ -1,0 +1,31 @@
+name: 02 - Build and Test
+
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+#Step one. The big new concept: uses instead of run.
+#run executes your own shell command.
+#uses pulls in a prebuilt action someone already wrote, so you don't reinvent it.
+#actions/checkout@v4 is GitHub's official action that clones your repo onto the empty runner.
+#Without this, app.py and test_app.py aren't on the machine and nothing else works.
+#This is why checkout is almost always step one in any real pipeline. The @v4 pins the version of the action.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+#Step two. Another prebuilt action. setup-python installs Python on the runner and puts it on the PATH.
+#with is how you pass inputs (arguments) to an action. 
+#Here you're telling setup-python which version you want, 3.12.
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: pytest
+#The two things this workflow teaches (both interview gold):
+
+#run vs uses: run is your own shell command; uses is a prebuilt action. with passes inputs to a uses action.
+#Why checkout is first: the runner is a blank machine, so you pull your code onto it before doing anything.
